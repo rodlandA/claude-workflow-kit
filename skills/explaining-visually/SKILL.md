@@ -115,7 +115,7 @@ Prefer a drawing. A live figure is for what no drawing shows: a 3D shape the rea
 
    On expiry, re-arm the same command at once. Exception: when this expiry and the previous one both delivered no events, do not re-arm; tell the user in one line that you stopped listening, and that clicking the status pill on the page shows what to send to resume. When they send it ("Pick up the comments on <slug> and listen again"), start again from step 1.
 4. **Per comment** — revise (below); once the Edit has succeeded, in a separate call: `SERVE --reply <id> "<what changed, or the answer>"`. One reply per comment, always. A reply is credited with every line changed since your previous reply, so edit first, then reply. A quote starting with `↩` is your own earlier reply: the comment continues that thread.
-5. **Done** — when the user says so, TaskStop your watcher, and the server if you started it.
+5. **Done** — when the user says so, TaskStop your watcher, and the server if you started it. A plan's approval ends the watch on its own (see Approval).
 
 `SERVE <slug> --export out.html` writes a standalone copy for sharing.
 
@@ -141,7 +141,9 @@ Depth lives in the side sheet's Info tab, not in the page; the element shows an 
 Plan pages have an "Approve plan" button; `APPROVE` means the user approved the plan as the page showed it. Then:
 
 1. If the project keeps plans in the repo (e.g. `docs/superpowers/plans/`), write this one there as markdown.
-2. Reply `Approved — next: <step>` and start that step.
+2. Reply `Approved — next: <step>`.
+3. TaskStop your watcher for that page, and do not re-arm it: an approved plan is settled, and a watch on it only produces expiry notices. Leave the server up; the user may still read the page. A later comment waits in `--pending` until the user asks you to pick it up.
+4. Start the step.
 
 It approves the plan, nothing more: commits and pushes follow the user's own rules. Any later edit to the body voids it.
 
@@ -153,6 +155,7 @@ It approves the plan, nothing more: commits and pushes follow the user's own rul
 | An edit without `--reply` | The comment stays "waiting"; reply every time |
 | A choice the user must make, written as a callout | A `.q`, so it is answered rather than commented on |
 | `--watch` without slugs while other sessions work in the repo | Name your pages, or you consume their comments |
+| Re-arming the watcher on an approved plan | Stop it at `APPROVE`; the plan is settled |
 | Prose under a diagram, detail in the page | Labels in the drawing, depth in an `aside.more` |
 | Every section a row of boxes | Draw the shape the thing has |
 | Every page built the same way | Start from what this reader needs to see |
