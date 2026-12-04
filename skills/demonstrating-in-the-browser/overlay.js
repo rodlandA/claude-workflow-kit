@@ -41,11 +41,20 @@
   .transition { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(15,23,42,.35);
     opacity: 0; transition: opacity .3s; }
   .transition.on { opacity: 1; }
+  .ready { position: fixed; inset: 0; display: none; place-items: center; background: rgba(15,23,42,.5); }
+  .ready.on { display: grid; }
+  .ready .box { background: rgba(15,23,42,.97); color: #fff; border-radius: 18px; padding: 28px 40px; text-align: center;
+    box-shadow: 0 16px 50px rgba(0,0,0,.4); max-width: 80vw; }
+  .ready .rt { font-size: 30px; font-weight: 700; }
+  .ready .rd { margin-top: 8px; font-size: 18px; color: #cbd5e1; }
+  .ready .go { pointer-events: auto !important; cursor: pointer; margin-top: 22px; font-size: 22px; font-weight: 700;
+    padding: 12px 40px; border: 0; border-radius: 12px; background: #22c55e; color: #052e16; }
   .transition div { background: rgba(15,23,42,.95); color: #fff; font-size: 30px; font-weight: 700;
     padding: 22px 40px; border-radius: 18px; box-shadow: 0 16px 50px rgba(0,0,0,.4); max-width: 80vw; text-align: center; }
 </style>
 <div class="spot"><span class="label"></span></div>
 <div class="transition"><div></div></div>
+<div class="ready"><div class="box"><div class="rt"></div><div class="rd"></div><button class="go"></button></div></div>
 <div class="card"><div class="head"><span class="count"></span><span class="bar"></span></div>
   <div class="title"></div><div class="detail"></div><div class="result"></div></div>
 <svg class="cursor" viewBox="0 0 32 44"><path d="M2 2 L2 36 L11 28 L17 42 L23 39 L17 26 L29 26 Z"
@@ -60,6 +69,17 @@
   let countdownTimer = 0;
   let fadeTimer = 0;
   let spotTimer = 0;
+  let started = false;
+  let startWaiters = [];
+  const readyEl = $('.ready');
+  const onGo = (e) => {
+    e.stopPropagation();
+    started = true;
+    readyEl.classList.remove('on');
+    startWaiters.forEach((resolve) => resolve(true));
+    startWaiters = [];
+  };
+  $('.go').addEventListener('click', onGo);
 
   const moveCursor = (x, y) => {
     cursor.style.transform = `translate(${x - 4}px, ${y - 4}px)`;
@@ -117,7 +137,23 @@
   window.addEventListener('pointerdown', onDown, { capture: true, passive: true });
 
   window.__demo = {
-    words: { step: 'Step', startingIn: 'Starting in', watch: 'Watch this tab.' },
+    words: { step: 'Step', startingIn: 'Starting in', watch: 'Watch this tab.', start: 'Start' },
+    ready(title, detail = '') {
+      started = false;
+      $('.rt').textContent = title;
+      $('.rd').textContent = detail;
+      $('.go').textContent = window.__demo.words.start;
+      readyEl.classList.add('on');
+    },
+    waitForStart(ms = 25000) {
+      if (started) {
+        return Promise.resolve(true);
+      }
+      return new Promise((resolve) => {
+        startWaiters.push(resolve);
+        setTimeout(() => resolve(false), ms);
+      });
+    },
     step(n, total, title, detail = '') {
       clearInterval(countdownTimer);
       $('.count').textContent = `${window.__demo.words.step} ${n}/${total}`;
@@ -187,6 +223,7 @@
       clearInterval(countdownTimer);
       clearTimeout(fadeTimer);
       clearTimeout(spotTimer);
+      $('.go').removeEventListener('click', onGo);
       window.removeEventListener('mousemove', onMove, { capture: true });
       window.removeEventListener('pointerdown', onDown, { capture: true });
       host.remove();
