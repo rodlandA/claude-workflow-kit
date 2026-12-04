@@ -118,18 +118,20 @@ const input = document.querySelector('input[type=file]');
 const dt = new DataTransfer();
 dt.items.add(new File([CONTENT_AS_JS_STRING], 'survey.geojson', { type: 'application/geo+json' }));
 input.files = dt.files;
+input.dispatchEvent(new Event('input', { bubbles: true }));
 input.dispatchEvent(new Event('change', { bubbles: true }));
 ```
 
 To verify what a Blob download contains, capture every Blob the page turns into a URL, before
-the export step. The real download still happens, and the last entry is the export:
+the export step. The real download still happens; read the export with
+`await __blobs.at(-1).text()`:
 
 ```js
 window.__blobs = [];
 const realCreate = URL.createObjectURL;
 URL.createObjectURL = function (obj) {
   if (obj instanceof Blob) {
-    obj.text().then((text) => window.__blobs.push(text));
+    window.__blobs.push(obj);
   }
   return realCreate.call(this, obj);
 };
