@@ -22,11 +22,12 @@ read. The terminal gets one line before you start and the report at the end.
    language, e.g. `Object.assign(__demo.words, { step: 'Steg', startingIn: 'Starter om', watch: 'Følg med i denne fanen.' })`.
 5. **Make sure they can see the tab before step 1.** When `tabs_context_mcp` had to create a
    new group, the tab sits in a new Chrome window that may be behind theirs, and Chrome can
-   refuse Apple events, so you cannot raise it. Give the tab a unique `document.title`, show a
-   large card on it ("This tab shows the demo — answer in the terminal"), name the title in the
-   terminal, and wait for their yes. A demo nobody saw is run again.
-6. One terminal line: which tab to watch and the number of steps. Then `__demo.countdown(10)`
-   and a 10 s `wait`.
+   refuse Apple events, so you cannot raise it. Give the tab a unique `document.title`, name it
+   in the terminal, and call `__demo.ready(title, detail)`: a card with a Start button, the
+   overlay's one clickable element. Then `await __demo.waitForStart(25000)` in a loop until it
+   returns `true` — they clicked, so they are watching. A demo nobody saw is run again.
+6. One terminal line: which tab to watch and the number of steps. After their Start click, go
+   straight to step 1; without one, `__demo.countdown(10)` and a 10 s `wait`.
 
 ## The overlay
 
@@ -37,6 +38,7 @@ read. The terminal gets one line before you start and the report at the end.
 | `__demo.spotlight(target, label)` | Orange outline, label and dimmed surroundings; moves the big cursor there. Clears itself on the next click. `target` is a CSS selector, or `[x, y, frameWidth]`: the element at a screenshot point, with the width of the screenshot's coordinate frame |
 | `__demo.transition(text, ms = 1800)` | Brief centred card between steps |
 | `__demo.countdown(seconds)` | "Starting in N s" lead-in |
+| `__demo.ready(title, detail)` / `await __demo.waitForStart(ms)` | Centred card with a Start button; resolves `true` on the click, `false` after `ms` |
 | `__demo.clickAt(x, y, frameWidth)` | Cursor move and ripple at a screenshot point, for an action that has no real click (a key press, a JS-driven change) |
 | `__demo.place('bottom' or 'top')` | Moves the card when it covers what you need to read |
 | `__demo.remove()` | Removes everything and its listeners |
@@ -44,7 +46,7 @@ read. The terminal gets one line before you start and the report at the end.
 The big cursor and the click ripple follow real mouse events on their own: every `computer`
 hover and click drives them. The card fades when the pointer is under it.
 
-The overlay lives in a shadow root with `pointer-events: none` and `aria-hidden`. Clicks and
+The overlay lives in a shadow root with `pointer-events: none` and `aria-hidden`; the Start button is its only clickable element, and only while the ready card shows. Clicks and
 keys reach the app exactly as without it — an app button under the card still receives the
 click, and `elementFromPoint` returns the app's element. It is not a reason to skip the overlay.
 
