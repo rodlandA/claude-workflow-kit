@@ -91,6 +91,11 @@ viewport came back as a 1494 px screenshot); `frameWidth` is the width the scree
 as its coordinate frame, and the overlay converts with it. It changes when the window does —
 take it from the latest screenshot.
 
+**Short-lived UI** — a toast, a snackbar, a flash — can be gone before a screenshot returns: a
+screenshot can land 5–10 s after the action. Before the action, start a `MutationObserver` that
+pushes `[time, text]` into a window array whenever the expected text appears, and read that
+array as the observation; the screenshot is only a bonus.
+
 A target that appears only after a click — a menu item, a dialog field — needs a screenshot or
 `find` first. End the batch there and continue the same step in a second batch.
 
