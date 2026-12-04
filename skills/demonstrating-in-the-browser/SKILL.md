@@ -1,6 +1,6 @@
 ---
 name: demonstrating-in-the-browser
-description: Use when the user wants to watch a change being tested in the running web app in their own Chrome instead of getting a checklist — "vis meg i nettleseren", "kjør stegene", "test it while I watch", "show me it working", "demo it for me", or validating a PR in the app while they look on. Applies to Claude in Chrome (mcp__claude-in-chrome__*) sessions.
+description: Use when the user wants to watch a change being tested in the running web app in their own Chrome instead of getting a checklist — "vis meg i nettleseren", "kjør stegene", "test it while I watch", "show me it working", "demo it for me", or validating a PR in the app while they look on. Also when a feature is to be shown off live to someone — "vis frem featuren", "demo for kollegaen", "show the team what it does". Applies to Claude in Chrome (mcp__claude-in-chrome__*) sessions.
 ---
 
 # Demonstrating in the browser
@@ -20,7 +20,12 @@ read. The terminal gets one line before you start and the report at the end.
    and refuse scripts. Read `overlay.js` in this skill's folder and pass its whole text to
    `javascript_tool`; it returns `demo overlay ready`. Set the labels to the conversation's
    language, e.g. `Object.assign(__demo.words, { step: 'Steg', startingIn: 'Starter om', watch: 'Følg med i denne fanen.' })`.
-5. One terminal line: which tab to watch and the number of steps. Then `__demo.countdown(10)`
+5. **Make sure they can see the tab before step 1.** When `tabs_context_mcp` had to create a
+   new group, the tab sits in a new Chrome window that may be behind theirs, and Chrome can
+   refuse Apple events, so you cannot raise it. Give the tab a unique `document.title`, show a
+   large card on it ("This tab shows the demo — answer in the terminal"), name the title in the
+   terminal, and wait for their yes. A demo nobody saw is run again.
+6. One terminal line: which tab to watch and the number of steps. Then `__demo.countdown(10)`
    and a 10 s `wait`.
 
 ## The overlay
@@ -66,8 +71,8 @@ Read the zoom, then `__demo.done('Card shows "Survey B"')` — or `done('…', f
 `__demo.transition('Next: delete')`, wait 2 s, next step.
 
 A step with several actions (menu, item, type, Enter) gives each click its own spotlight and
-1.5 s; spotlight a field before typing into it. After a ✗, go on only if the later steps do not
-depend on it; otherwise stop and report.
+1.5 s; spotlight a field before typing into it. A result that is not what the step expected
+goes through § When a step fails before it is marked.
 
 | Moment | Pause |
 |--------|-------|
@@ -107,6 +112,46 @@ A target that appears only after a click — a menu item, a dialog field — nee
 - **Finish.** `__demo.remove()`, report, then ask whether to keep the tab. Close it only if they
   do not want it kept.
 
+## When a step fails
+
+A ✗ is a finding the user has to decide on. Before marking it:
+
+1. **Keep the evidence while the page still shows it**: a `save_to_disk` screenshot, the
+   console errors (`read_console_messages` with `onlyErrors`), and the server log lines from
+   the step's moment. Write down the input, what was expected and what was seen.
+2. **Rule out the test.** Read the code path: was the expectation right? Repeat the step once
+   with longer waits. Only a ✗ that repeats is a ✗; one that passes the second time is
+   reported as flaky, with both observations.
+3. **Mark it**: `done('Expected X, saw Y', false)`. Both halves, one line, red on the card.
+4. **Older than the change?** Run the same step against the base branch, built and served the
+   same way. A failure that is there too is pre-existing: no reason to hold this change, still
+   a finding.
+5. **Go on only with steps that do not depend on it**; otherwise stop the run.
+
+Do not fix anything during the run. In the report, each failure goes at the bottom: expected,
+seen, the evidence paths, the repeat and the base-branch result. Then ask, one failure at a
+time through the question tool: fix it in this change, track it separately (the project's
+issue skill if it has one), or accept it. The change is not ready, and is not merged, while a
+✗ is undecided.
+
+## Showcasing a feature
+
+The same run, for an audience that wants to see what the feature gives them rather than
+whether it works. Everything above holds — setup, the visible-tab check, pacing, the
+overlay — with these differences:
+
+- **Prove it first.** Run the path once yourself before the audience watches. A showcase has
+  no ✗: if a step breaks during the real run, stop, say so, and fix it before showing again.
+  § When a step fails is for testing, not for this.
+- **Titles say what the user gains**, not what to expect: "Cancel a sketch without losing
+  redo", not "Expect: redo still available". `done()` names the benefit just seen.
+- **Data that reads well.** Missions, items and names that look like real use, created for the
+  run and removed afterwards on request; never test names like `869 line first`.
+- **Open with one card** on what the feature is and who it is for, close with one on how to
+  reach it. Both via `transition()` with 4–5 s.
+- **A recording, if it is going anywhere.** `gif_creator` as in § Rules for a quick clip; a
+  polished, cut film is the `recording-demos` skill's job, not this one's.
+
 ## Files in and out
 
 `file_upload` takes only files shared with the session; a path like `~/Downloads/x.json` is
@@ -140,7 +185,8 @@ URL.createObjectURL = function (obj) {
 ## Report
 
 In the terminal, one line per step — number, title, ✓ or ✗, what was observed — then anything
-left behind (test data, the tab, a GIF) and what they need to decide. The bottom line goes last.
+left behind (test data, the tab, a GIF) and what they need to decide — every ✗ among it, as
+§ When a step fails says. The bottom line goes last.
 
 ## Common mistakes
 
@@ -152,3 +198,4 @@ left behind (test data, the tab, a GIF) and what they need to decide. The bottom
 | Avoiding `browser_batch` to slow down | `wait` items inside the batch |
 | Clicking "Choose file" | `DataTransfer` into the input |
 | Overlay gone after a reload | Re-inject and repeat the current `step()` |
+| Marking ✗ on first sight, or fixing it on the spot | Evidence, one repeat, the base branch; then the user decides |
