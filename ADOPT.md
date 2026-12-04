@@ -206,8 +206,8 @@ terminal demos are not tied to one repo. It needs `ffmpeg`, plus Node and Chrome
 ### I. Watched browser demos
 
 `skills/demonstrating-in-the-browser/` → `~/.claude/skills/`. Global: when the user wants to
-watch a change being tested in their own Chrome, the agent drives it through the Claude in
-Chrome extension with an on-page step card, spotlight, big cursor and click ripple, at a pace a
+watch a change being tested in their own Chrome, or to see a feature shown off, the agent
+drives it through the Claude in Chrome extension with an on-page step card, spotlight, big cursor and click ripple, at a pace a
 person can follow. Needs the Claude in Chrome extension connected — check that the
 `mcp__claude-in-chrome__*` tools are listed and say so if not. Nothing to adapt: the overlay's
 labels are set to the conversation's language when it runs.
