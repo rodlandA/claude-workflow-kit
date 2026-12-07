@@ -27,6 +27,10 @@ answer is what's visible.
 - **Explain only what changes my next step.** Background and investigation history only
   when I ask.
 - **One recommendation, not a survey.**
+- **Open what I must read.** When the next step is me reading or reviewing something, it
+  is already open when you hand over — never just a path or a link: files in my editor,
+  URLs (a PR, an issue, a page) in my browser, and a folder I must use elsewhere also in
+  the file manager.
 
 ## Git
 
